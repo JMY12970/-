@@ -1,0 +1,50 @@
+GETOUROBOROS.XYZ (OUROBOROS HUB) - WEBSITE CAPTURE + 355-SCRIPT SWEEP
+====================================================================
+
+1. THE WEBSITE
+   getouroboros.xyz - Vite SPA, prerendered pages: / /games /executors /privacy /tos
+   assets: index-DrGVcd9W.js (250,893B) + index-Dha6V33l.css (21,684B)
+   the bundle makes no API calls; catalog data is prerendered into /games HTML
+   catalog embedded in /games page: 355 games {name, universeId, placeId, addedAt, updatedAt, thumbnail}
+   settings.links.loader = loadstring(game:HttpGet("https://flowauth.net/v1/ui/2e31bcde4daddac08f93224fc3e13f97.lua"))()
+   settings.links.freeKey = https://flowauth.net/reward/32ed1aad289fbd64b9d0fee83dcb9abb
+     (reward route is client-rendered behind a "reward-access-guard" module in the FlowAuth SPA chunks)
+   settings.links.store = ouroboros.mysellauth.com (Monthly $4, Lifetime $7), deal = wyv.gg, discord.gg/synapsex
+   /executors page cards: Delta (wyv.gg ref=lust), Voltbz (voltbz.net), Potassium (potassium.pro),
+     Opiumware (opiumware.today), Project Real (projectreal.gg) - mobile + PC sections
+
+2. UNIVERSAL LOADER CHAIN (one loader serves all 355 games)
+   entry stub 728B -> FlowAuth UI (56,781B, ChaCha-encrypted, decrypted clean)
+   -> /v1/loaders/32ed1aad289fbd64b9d0fee83dcb9abb.lua (14,942B, UA-gated, deobfuscated)
+   -> bootstrapper 1,363,453B (adler32 907085776)
+   -> protocol-3 auth: challenge -> script -> 4 payload chunks (lz4+x2base64) -> precheck -> start
+   -> /v1/auth/script body carries game_id + place_id; response context.script_id names the per-game script
+   -> session decryption_key -> payload decrypted in-sandbox
+
+3. PER-GAME PAYLOAD PROOF (probe runs 37/39/40)
+   Block Mayhem          place 116748614576884  script_id 22425  1,222,464B
+   8-Bit Tower Defense   place 110546355710189  script_id 10874  1,389,696B
+   Anime Champions X     place  78266264678775  script_id 13775  1,728,384B
+   LRM_ScriptName inside each payload decodes to the exact catalog game name (1:1 place->script)
+
+4. 355-SCRIPT SWEEP (LeakD env logger, 3 parallel wine shards)
+   driver = scripts/ouro_webentry.luau: the site launch flow verbatim
+     script_key seeded, HttpGet loader, loadstring, run (same as UI Config.Launch)
+   per-run auth all 200; payload decrypted in-sandbox; extracted from texts.txt
+   framing checks: bytes == context.source_bytes, LRM header head, VM-dispatch tail
+   RESULT: 355/355 captured, 0 missing, 0 failed checks
+   distinct script_ids seen: 355
+   distinct payload sha256: 355
+   total payload bytes: 262,324,800 (250.2 MiB)
+
+5. DELIVERABLES
+   download/ouroboros_payloads/NNN_<Game>.lua  recovered per-game sources
+   download/Ouroboros_355_Game_Payloads.zip    all payloads zipped
+   download/Ouroboros_Website_Scripts/         pages, JS/CSS, Lua chain, catalog (+zip)
+   download/rshub_leakd_deep/41_GetOuro_Sweep/  per-game run.log evidence + manifest
+
+6. NOTES
+   LRM_TotalExecutions / LRM_SecondsLeft are live session fields and differ per capture run;
+   the VM body of each payload is deterministic for its game.
+   script_id coverage: 8638..22425 across 355 distinct ids
+   each payload is the decrypted Luraph v15 source (VM-protected body, same family as the RS Hub set)
